@@ -1,26 +1,47 @@
 
-      - name: آماده‌سازی Android SDK
+name: Build Persian Reminder APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: دریافت پروژه
+        uses: actions/checkout@v4
+
+      - name: نصب پایتون
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: نصب ابزارهای سیستم
         run: |
-          set -e
-          SDK="$HOME/.buildozer/android/platform/android-sdk"
+          sudo apt-get update
+          sudo apt-get install -y \
+            git zip unzip openjdk-17-jdk \
+            autoconf libtool pkg-config \
+            zlib1g-dev libncurses5-dev \
+            libncursesw5-dev cmake \
+            libffi-dev libssl-dev
 
-          SDKMANAGER=$(find "$SDK" -type f -name sdkmanager | head -n 1)
+      - name: نصب Buildozer
+        run: |
+          pip install buildozer cython==0.29.36
 
-          if [ -z "$SDKMANAGER" ]; then
-            echo "sdkmanager پیدا نشد"
-            exit 1
-          fi
+      - name: ساخت APK
+        run: |
+          export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+          export PATH="$HOME/.local/bin:$PATH"
+          buildozer android debug
 
-          chmod +x "$SDKMANAGER"
-
-          yes | "$SDKMANAGER" --sdk_root="$SDK" --licenses
-
-          "$SDKMANAGER" --sdk_root="$SDK" \
-            "platform-tools" \
-            "platforms;android-35" \
-            "build-tools;35.0.0"
-
-          echo "بررسی وجود AIDL:"
-          ls -l "$SDK/build-tools/35.0.0/aidl"
-
-          test -x "$SDK/build-tools/35.0.0/aidl"
+      - name: ذخیره APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Persian-Reminder-APK
+          path: bin/*.apk
