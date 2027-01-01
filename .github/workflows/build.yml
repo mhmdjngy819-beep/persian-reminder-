@@ -1,3 +1,4 @@
+
 name: Build Persian Reminder APK
 
 on:
@@ -11,18 +12,18 @@ jobs:
     runs-on: ubuntu-22.04
 
     env:
-      JAVA_HOME: /usr/lib/jvm/temurin-17-jdk-amd64
+      JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
 
     steps:
-      - name: دریافت کد پروژه
+      - name: دریافت پروژه
         uses: actions/checkout@v4
 
-      - name: تنظیم پایتون
+      - name: نصب پایتون
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: نصب ابزارهای لازم
+      - name: نصب ابزارهای موردنیاز
         run: |
           sudo apt-get update
           sudo apt-get install -y \
@@ -36,8 +37,49 @@ jobs:
         run: |
           pip install buildozer cython==0.29.36
 
+      - name: آماده‌سازی Android SDK
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+
+          SDK="$HOME/.buildozer/android/platform/android-sdk"
+
+          # اجرای اولیه برای دریافت ابزارهای SDK
+          buildozer android debug || true
+
+          mkdir -p "$SDK/tools/bin"
+
+          SDKMANAGER=$(find "$SDK" \
+            -type f -name sdkmanager | head -n 1)
+
+          if [ -z "$SDKMANAGER" ]; then
+            echo "sdkmanager پیدا نشد"
+            exit 1
+          fi
+
+          chmod +x "$SDKMANAGER"
+
+          ln -sf "$SDKMANAGER" "$SDK/tools/bin/sdkmanager"
+
+          yes | "$SDK/tools/bin/sdkmanager" \
+            --sdk_root="$SDK" --licenses
+
+          "$SDK/tools/bin/sdkmanager" \
+            --sdk_root="$SDK" \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
+
+          test -f "$SDK/build-tools/35.0.0/aidl"
+
+      - name: جلوگیری از نصب نسخه آزمایشی
+        run: |
+          sed -i \
+            's/^android.skip_update = False/android.skip_update = True/' \
+            buildozer.spec
+
       - name: ساخت APK
         run: |
+          export PATH="$HOME/.local/bin:$PATH"
           buildozer android debug
 
       - name: ذخیره APK
@@ -45,4 +87,3 @@ jobs:
         with:
           name: Persian-Reminder-APK
           path: bin/*.apk
-
