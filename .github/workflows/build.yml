@@ -1,4 +1,3 @@
-
 name: Build Persian Reminder APK
 
 on:
@@ -30,6 +29,32 @@ jobs:
             libncursesw5-dev cmake \
             libffi-dev libssl-dev
 
+      - name: آماده‌سازی Android SDK پایدار
+        run: |
+          set -e
+
+          SDK="/usr/local/lib/android/sdk"
+          SDKMANAGER="$SDK/cmdline-tools/latest/bin/sdkmanager"
+
+          test -x "$SDKMANAGER"
+
+          mkdir -p "$SDK/tools/bin"
+          ln -sfn "$SDKMANAGER" "$SDK/tools/bin/sdkmanager"
+
+          yes | "$SDKMANAGER" --sdk_root="$SDK" --licenses
+
+          yes | "$SDKMANAGER" \
+            --sdk_root="$SDK" \
+            --channel=0 \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
+
+          test -x "$SDK/build-tools/35.0.0/aidl"
+
+          echo "Android SDK آماده است."
+          ls -l "$SDK/build-tools/35.0.0/aidl"
+
       - name: نصب Buildozer
         run: |
           pip install buildozer cython==0.29.36
@@ -37,7 +62,10 @@ jobs:
       - name: ساخت APK
         run: |
           export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
-          export PATH="$HOME/.local/bin:$PATH"
+          export ANDROID_HOME=/usr/local/lib/android/sdk
+          export ANDROID_SDK_ROOT=/usr/local/lib/android/sdk
+          export PATH="$HOME/.local/bin:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+
           buildozer android debug
 
       - name: ذخیره APK
