@@ -10,35 +10,47 @@ jobs:
   build:
     runs-on: ubuntu-22.04
 
+    env:
+      JAVA_HOME: /usr/lib/jvm/temurin-17-jdk-amd64
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+
     steps:
       - name: دریافت کد پروژه
         uses: actions/checkout@v4
 
-      - name: نصب پایتون
+      - name: تنظیم پایتون
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: نصب ابزارهای ساخت
+      - name: نصب ابزارهای موردنیاز
         run: |
-          sudo apt update
-          sudo apt install -y \
+          sudo apt-get update
+          sudo apt-get install -y \
             git zip unzip openjdk-17-jdk \
-            python3-pip autoconf libtool \
-            pkg-config zlib1g-dev libncurses5-dev \
-            libncursesw5-dev libtinfo5 cmake \
+            autoconf libtool pkg-config \
+            zlib1g-dev libncurses5-dev \
+            libncursesw5-dev cmake \
             libffi-dev libssl-dev
+
+      - name: نصب ابزارهای پایدار اندروید
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
 
       - name: نصب Buildozer
         run: |
-          pip install --user buildozer cython==0.29.36
+          pip install buildozer cython==0.29.36
 
       - name: ساخت APK
         run: |
-          export PATH=$PATH:$HOME/.local/bin
           buildozer android debug
 
-      - name: ذخیره APK
+      - name: ذخیره فایل APK
         uses: actions/upload-artifact@v4
         with:
           name: Persian-Reminder-APK
