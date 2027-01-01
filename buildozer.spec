@@ -1,11 +1,13 @@
+
 [app]
 
 title = Persian Reminder
+
 package.name = persianreminder
 package.domain = org.mohammad
 
 source.dir = .
-source.include_exts = py,kv,png,jpg,ttf,json,wav,mp3
+source.include_exts = py,kv,png,jpg,jpeg,ttf,json,wav,mp3
 
 version = 1.0
 
@@ -16,11 +18,14 @@ fullscreen = 0
 
 android.api = 35
 android.minapi = 23
-android.sdk_path = /home/runner/.buildozer/android/platform/android-sdk
 android.archs = arm64-v8a
+
 android.accept_sdk_license = True
-android.skip_update = False
-android.permissions = POST_NOTIFICATIONS, SCHEDULE_EXACT_ALARM, RECEIVE_BOOT_COMPLETED, VIBRATE, WAKE_LOCK
+android.skip_update = True
+
+android.sdk_path = /usr/local/lib/android/sdk
+
+android.permissions = POST_NOTIFICATIONS,SCHEDULE_EXACT_ALARM,RECEIVE_BOOT_COMPLETED,VIBRATE,WAKE_LOCK
 
 [buildozer]
 
