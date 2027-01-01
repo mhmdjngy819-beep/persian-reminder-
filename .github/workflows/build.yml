@@ -12,8 +12,6 @@ jobs:
 
     env:
       JAVA_HOME: /usr/lib/jvm/temurin-17-jdk-amd64
-      ANDROID_HOME: /usr/local/lib/android/sdk
-      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
 
     steps:
       - name: دریافت کد پروژه
@@ -24,7 +22,7 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: نصب ابزارهای موردنیاز
+      - name: نصب ابزارهای لازم
         run: |
           sudo apt-get update
           sudo apt-get install -y \
@@ -34,14 +32,6 @@ jobs:
             libncursesw5-dev cmake \
             libffi-dev libssl-dev
 
-      - name: نصب ابزارهای پایدار اندروید
-        run: |
-          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses
-          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager \
-            "platform-tools" \
-            "platforms;android-35" \
-            "build-tools;35.0.0"
-
       - name: نصب Buildozer
         run: |
           pip install buildozer cython==0.29.36
@@ -50,8 +40,9 @@ jobs:
         run: |
           buildozer android debug
 
-      - name: ذخیره فایل APK
+      - name: ذخیره APK
         uses: actions/upload-artifact@v4
         with:
           name: Persian-Reminder-APK
           path: bin/*.apk
+
