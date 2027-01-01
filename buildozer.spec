@@ -17,6 +17,7 @@ fullscreen = 0
 android.api = 35
 android.minapi = 23
 android.archs = arm64-v8a
+android.accept_sdk_license = True
 android.permissions = POST_NOTIFICATIONS, SCHEDULE_EXACT_ALARM, RECEIVE_BOOT_COMPLETED, VIBRATE, WAKE_LOCK
 
 [buildozer]
